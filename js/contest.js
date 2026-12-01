@@ -362,7 +362,7 @@
       api('/'),
       api('/voter-session/'),
       window.publicVotingReady,
-      (window.consumeInitialData('/api/v1/forums/promtour/program/') || fetch('/data/program.json?v=05b4436a1cfc', { cache: 'no-store' })).then(function (r) {
+      (window.consumeInitialData('/api/v1/forums/promtour/program/') || fetch('/data/program.json?v=8975ffe71914', { cache: 'no-store' })).then(function (r) {
         if (r && typeof r.json !== 'function') return r;
         if (!r || !r.ok) throw Error('Не удалось загрузить страницу форума.');
         return r.json();
