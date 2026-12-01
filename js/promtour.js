@@ -13,7 +13,6 @@
     email: '',
     token: '',
     routeEvents: {},
-    exchangeEvents: [],
     lastFocus: null,
     registration: null,
     editing: false,
@@ -291,19 +290,6 @@
     return (event.lots || []).filter(function (lot) { return !!validExternalUrl(lot.technical_url); });
   }
 
-  function renderExchange() {
-    var allLots = [];
-    state.exchangeEvents.forEach(function (event) {
-      realLots(event).forEach(function (lot) { allLots.push({ event: event, lot: lot }); });
-    });
-    $('[data-exchange-lots]').innerHTML = allLots.length ? '<div class="promtour-public-lots">' + allLots.map(function (item) {
-      var lot = item.lot;
-      return '<article class="promtour-public-lot" data-edit="lot:' + esc(lot.id) + '"><span>Лот ' + esc(lot.number) + '</span><h4>' + esc(lot.title) + '</h4>' +
-        (lot.customer_name ? '<p>' + esc(lot.customer_name) + '</p>' : '') +
-        '<a href="' + esc(validExternalUrl(lot.technical_url)) + '" target="_blank" rel="noopener noreferrer">Технические материалы <span class="visually-hidden">(откроется в новой вкладке)</span></a></article>';
-    }).join('') + '</div>' : '<div class="promtour-dark-note"><p>Лоты и ссылки на технические задания пока не опубликованы. Они появятся здесь после загрузки организатором.</p><p>До публикации лотов выбор биржи в регистрации недоступен: отправить заявку без технического запроса нельзя.</p></div>';
-  }
-
   function lotsHtml(event) {
     if (event.kind !== 'exchange') return '';
     var lots = realLots(event);
@@ -576,7 +562,6 @@
       state.speakers = program.speakers || [];
       window.forumContent.apply(program.page);
       state.routeEvents = {};
-      state.exchangeEvents = [];
       var routeIndex = 0;
       program.days.forEach(function (day) {
         day.events.forEach(function (event) {
@@ -585,13 +570,11 @@
             var number = routeNumberFor(event) || routeIndex;
             state.routeEvents[number] = event;
           }
-          if (event.kind === 'exchange') state.exchangeEvents.push(event);
         });
       });
       renderProgram();
       renderRoutes();
       renderSpeakers();
-      renderExchange();
       renderRegistration();
       if (state.token) {
         return api('/registration/?t=' + encodeURIComponent(state.token)).then(function (result) {
@@ -606,7 +589,6 @@
       return null;
     }).catch(function (error) {
       $('[data-registration-status]').hidden = true;
-      $('[data-exchange-lots]').innerHTML = '<div class="promtour-dark-note"><p>Не удалось загрузить лоты. Попробуйте обновить страницу позже.</p></div>';
       showError('[data-api-error]', error.message);
       $$('[data-route-select]').forEach(function (button) { button.disabled = true; button.textContent = 'Сервис записи недоступен'; });
     });
@@ -618,10 +600,9 @@
       var program = values[0];
       state.program = program; state.speakers = program.speakers || [];
       window.forumContent.apply(program.page);
-      state.routeEvents = {}; state.exchangeEvents = [];
+      state.routeEvents = {};
       program.days.forEach(function (day) { day.events.forEach(function (event) {
         if (event.kind === 'route') state.routeEvents[routeNumberFor(event) || Object.keys(state.routeEvents).length + 1] = event;
-        if (event.kind === 'exchange') state.exchangeEvents.push(event);
       }); });
       var removed = false;
       selectedIds().forEach(function (id) {
@@ -630,7 +611,7 @@
         var validLots = (event.lots || []).map(function (lot) { return lot.id; });
         state.selected[id] = state.selected[id].filter(function (lot) { return validLots.indexOf(lot) !== -1; });
       });
-      renderProgram(); renderRoutes(); renderSpeakers(); renderExchange(); renderRegistration();
+      renderProgram(); renderRoutes(); renderSpeakers(); renderRegistration();
       if (removed) showError('[data-api-error]', 'Организатор обновил программу. Снятое с публикации мероприятие убрано из вашего выбора; проверьте заявку.');
       openIds.forEach(function (id) { var el=document.getElementById(id);if(el&&$('details',el))$('details',el).open=true; });
     });
