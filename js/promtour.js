@@ -136,7 +136,7 @@
       var routeCount = day.events.filter(function (event) { return event.kind === 'route'; }).length;
       var events = day.events.filter(function (event) { return !(hasSummary && event.kind === 'route'); }).map(function (event) {
         var fallback = staticEventFor(event.slug);
-        var anchors = { routes: ['routes', 'Выбрать маршрут'], exchange: ['exchange', 'О бирже и лотах'], awards: ['contest', 'Номинации конкурса'] };
+        var anchors = { routes: ['routes', 'Посмотреть маршруты'], exchange: ['exchange', 'О бирже и лотах'], awards: ['contest', 'Номинации конкурса'] };
         var anchor = event.kind === 'seminar' ? null : anchors[event.slug] || (fallback && fallback.anchor && fallback.anchor !== 'speakers' ? [fallback.anchor, fallback.anchorLabel] : null);
         var externalUrl = safeHttpsUrl(event.external_url);
         var externalLink = externalUrl && validExternalUrl(externalUrl)
@@ -188,6 +188,7 @@
             '</div></article>';
         }).join('') + '</div></section>';
     }).join('');
+    window.renderForumMedia((state.program && state.program.media) || {});
   }
 
   function renderRoutes() {

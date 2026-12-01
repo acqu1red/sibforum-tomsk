@@ -9,7 +9,7 @@
   <script>
     window.forumInitialData = {
       '/deployment-config.json': Promise.resolve({submissions_enabled: 0, voting_enabled: 0}),
-      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=bd3671e2b9d1').then(r => r.json()),
+      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=05b4436a1cfc').then(r => r.json()),
       '/api/v1/contests/promtour/': fetch('/data/contest.json?v=bfc1bbe5ced5').then(r => r.json()),
       '/api/v1/contests/promtour/voter-session/': Promise.resolve({already_voted: false})
     };
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fonts/fonts.css?v=2a94b395edf2">
   <link rel="stylesheet" href="/css/style.css?v=98f3c471273e">
   <link rel="stylesheet" href="/css/register.css?v=a108b268f3dd">
-  <link rel="stylesheet" href="/css/promtour.css?v=731e1c9d8562">
+  <link rel="stylesheet" href="/css/promtour.css?v=e11d82c4bc9e">
 <script>window.PUBLIC_ASSET_BASE_URL="https://sibforum-tomsk-media-2026.storage.yandexcloud.net/site"</script>
 </head>
 <body class="promtour-page" data-forum-slug="promtour">
@@ -41,10 +41,10 @@
           <li><a href="#exchange">Биржа субконтрактации</a></li>
           <li><a href="#contest">Конкурс</a></li>
           <li><a href="#contacts">Контакты</a></li>
+          <li><a href="/#gallery">Фотогалерея</a></li>
         </ul>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-primary hide-sm" href="#registration">Регистрация</a>
         <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu" data-menu-open><span data-icon="menu"></span></button>
       </div>
     </div>
@@ -61,8 +61,8 @@
 
       <a href="#exchange">Биржа субконтрактации <span data-icon="arrow-right"></span></a>
       <a href="#contest">Конкурс «Индустриальный код» <span data-icon="arrow-right"></span></a>
-      <a href="#registration">Регистрация <span data-icon="arrow-right"></span></a>
       <a href="#contacts">Контакты и площадки <span data-icon="arrow-right"></span></a>
+      <a href="/#gallery">Фотогалерея <span data-icon="arrow-right"></span></a>
       <a href="/">Сайт форума <span data-icon="arrow-right"></span></a>
     </nav>
   </div>
@@ -76,8 +76,8 @@
           <p class="promtour-hero-dates" data-page="date_label">23–24 ноября 2026 · Томск</p>
           <p class="promtour-hero-desc" data-copy="hero.body">Два дня о развитии промышленного туризма: посещение действующих предприятий, обмен региональным опытом, деловые переговоры и семейные мероприятия.</p>
           <div class="promtour-hero-actions">
-            <a class="btn btn-vote" href="/contest/" data-copy="hero.action_label" data-copy-link="hero">Онлайн-голосование</a>
-            <a class="btn btn-light" href="#registration">Зарегистрироваться</a>
+            <a class="btn btn-vote" href="/contest/" data-copy="hero.action_label" data-copy-link="hero">Номинации конкурса</a>
+            <a class="btn btn-light" href="#gallery">Фотогалерея</a>
             <a class="btn btn-ghost-light" href="#program">Смотреть программу</a>
           </div>
         </div>
@@ -102,6 +102,18 @@
       </div>
     </section>
 
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <h2 class="section-title" id="gallery-title">Фотогалерея</h2>
+        <p data-gallery-pending>Здесь появятся фотографии форума.</p>
+        <div class="forum-gallery-items" data-gallery-items></div>
+      </div>
+    </section>
+    <dialog class="forum-media-dialog" data-media-dialog aria-label="Просмотр">
+      <header><span data-media-count aria-live="polite"></span><button type="button" data-media-close>Закрыть</button></header>
+      <div data-media-screen></div>
+      <footer><button type="button" data-prev hidden>← Назад</button><button type="button" data-next hidden>Вперёд →</button></footer>
+    </dialog>
     <section class="section" id="program" aria-labelledby="program-title">
       <div class="container">
         <div class="section-head left">
@@ -256,11 +268,12 @@
   <noscript><p class="promtour-noscript">Для просмотра программы и регистрации включите JavaScript.</p></noscript>
   <script src="/js/icons.js?v=2c4c0eb595b1"></script>
   <script src="/js/common.js?v=1d7a2511978a"></script>
-  <script src="/promtour/content.js?v=37f1e8d6301a"></script>
+  <script src="/promtour/content.js?v=abbc4abd1e97"></script>
   <script src="/promtour/nominations.js?v=f429095cb41e"></script>
   <script src="/js/captcha.js?v=4a8ba0c35d8b"></script>
   <script src="/js/select.js?v=973ca541eade" defer></script>
-  <script src="/js/forum-content.js?v=30516c1b74ca"></script>
-  <script src="/js/promtour.js?v=85586a0c1293"></script>
+  <script src="/js/forum-content.js?v=7d0554e8db75"></script>
+  <script src="/js/forum-media.js?v=bc4640314833"></script>
+  <script src="/js/promtour.js?v=f56034686941"></script>
 </body>
 </html>

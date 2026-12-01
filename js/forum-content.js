@@ -140,7 +140,7 @@
             var url = safeLink(n.target);
             return url ? '<a href="' + esc(url) + '">' + esc(n.label) + '</a>' : '';
           })
-          .join('') + '<a href="/#registration">Регистрация</a>';
+          .join('');
     });
     function contactMarkup(c, inline) {
           var link = safeLink(c.link_url);

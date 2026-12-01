@@ -307,3 +307,17 @@ html::-webkit-scrollbar{width:12px}html::-webkit-scrollbar-track{background:#eef
 /* Keep the first screen clear of the larger chamber identity in the header. */
 .promtour-page .promtour-hero{padding-top:calc(var(--header-h) + 48px)}
 @media(max-width:639px){.promtour-page .promtour-hero{padding-top:calc(var(--header-h) + 32px)}}
+
+.forum-gallery-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 1rem; }
+.forum-gallery-items button, .forum-video-preview { padding: 0; border: 0; border-radius: .75rem; overflow: hidden; background: #102047; cursor: pointer; }
+.forum-gallery-items img, .forum-video-preview video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.forum-video-preview { position: relative; width: min(100%,19rem); margin-top: .75rem; color: white; }
+.forum-video-preview span { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); background: #122347dc; padding: .6em 1em; border-radius: 2em; }
+.forum-media-dialog { width: min(94vw,64rem); max-height: 94dvh; margin: auto; padding: 1rem; border: 0; border-radius: 1rem; background: white; }
+.forum-media-dialog::backdrop { background: #09142ad9; }
+.forum-media-dialog header, .forum-media-dialog footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.forum-media-dialog [data-media-screen] > * { display: block; width: 100%; height: min(68dvh,42rem); object-fit: contain; margin: .5rem 0; }
+.forum-media-dialog button { padding: .5rem .85rem; cursor: pointer; }
+
+/* В архиве приём заявок на маршруты завершён. */
+[data-route-select] { display: none; }

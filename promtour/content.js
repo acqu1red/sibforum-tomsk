@@ -73,7 +73,7 @@ window.PROMTOUR_CONTENT = {
         {
           id: 'routes', time: '09:00–17:00', title: 'Экскурсии на промышленные предприятия Томска и Томской области',
           annotation: 'Шесть маршрутов с отправлением от Союза «ТПП Томской области» в 09:15. Можно выбрать только один маршрут.',
-          venue: 'Сбор у Союза «ТПП Томской области»', anchor: 'routes', anchorLabel: 'Выбрать маршрут', detailed: true
+          venue: 'Сбор у Союза «ТПП Томской области»', anchor: 'routes', anchorLabel: 'Посмотреть маршруты', detailed: true
         },
         {
           id: 'masterclass', time: '16:00–18:00', title: 'Мастер-класс «Город четырёх комфортов»',
@@ -90,7 +90,7 @@ window.PROMTOUR_CONTENT = {
         { id: 'video', time: '10:00–10:03', title: 'Видеоролик о туристическом потенциале Томской области', annotation: 'Открытие деловой программы.', detailed: false },
         {
           id: 'opening', time: '10:05–11:00', title: 'Открытие форума «Промышленный туризм как драйвер развития бизнеса и региона»',
-          annotation: 'Приветствие участников и представителей делового сообщества.', speakerIds: ['dybova', {id: 'aleksandr-deev', role: 'Приветственное слово'}, 'kiselnikova', 'kovaleva', 'lukyanova', 'cherenkov', {id: 'mikhail-sergeychik', role: 'Приветственное слово'}, {id: 'igor-reznikov', role: 'Участник дискуссии'}], detailed: true
+          annotation: 'Приветствие участников и представителей делового сообщества.', speakerIds: ['dybova', {id: 'mikhail-sergeychik', role: 'Приветственное слово'}, 'kiselnikova', 'kovaleva', 'lukyanova', 'cherenkov', {id: 'aleksandr-deev', role: 'Приветственное слово'}, {id: 'igor-reznikov', role: 'Участник дискуссии'}], detailed: true
         },
         {
           id: 'awards', time: '11:00–11:30', title: 'Награждение участников конкурса «Индустриальный код»',
