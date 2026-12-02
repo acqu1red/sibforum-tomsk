@@ -310,7 +310,7 @@ html::-webkit-scrollbar{width:12px}html::-webkit-scrollbar-track{background:#eef
 
 .forum-gallery-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 1rem; }
 .forum-gallery-items button, .forum-video-preview { padding: 0; border: 0; border-radius: .75rem; overflow: hidden; background: #102047; cursor: pointer; }
-.forum-gallery-items img, .forum-video-preview video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.forum-gallery-items img, .forum-video-preview img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
 .forum-video-preview { position: relative; width: min(100%,19rem); margin-top: .75rem; color: white; }
 .forum-video-preview span { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); background: #122347dc; padding: .6em 1em; border-radius: 2em; }
 .forum-media-dialog { width: min(94vw,64rem); max-height: 94dvh; margin: auto; padding: 1rem; border: 0; border-radius: 1rem; background: white; }
@@ -321,3 +321,6 @@ html::-webkit-scrollbar{width:12px}html::-webkit-scrollbar-track{background:#eef
 
 /* В архиве приём заявок на маршруты завершён. */
 [data-route-select] { display: none; }
+
+.promtour-presentation { display: inline-block; margin-top: .5rem; }
+.forum-media-dialog [data-media-screen] > p { height: auto; padding: 1rem 0; }

@@ -39,3 +39,10 @@
 
 .contest-gallery figcaption{white-space:pre-line;overflow-wrap:anywhere}
 .contest-gallery figcaption[hidden]{display:none}
+
+.contest-results { margin: 0 0 2rem; scroll-margin-top: calc(var(--header-h, 72px) + 1rem); }
+.contest-results h2 { margin: 0 0 1rem; }
+.contest-results dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: .75rem; margin: 0 0 1rem; }
+.contest-results dl > div { background: #f3f5fa; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
+.contest-results dt { color: #43516c; font-size: .9rem; }
+.contest-results dd { margin: .25rem 0 0; font-weight: 700; }

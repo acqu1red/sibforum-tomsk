@@ -84,6 +84,20 @@
       '</span></button></article>'
     );
   }
+  function renderResults(contest) {
+    var winners = contest.results_published ? contest.nominations.filter(function (nomination) {
+      return !!nomination.winner;
+    }) : [];
+    $('#results').hidden = !winners.length;
+    $('[data-results-list]').innerHTML = winners.map(function (nomination) {
+      return '<div><dt>' + esc(nomination.title) + '</dt><dd>' + esc(nomination.winner) + '</dd></div>';
+    }).join('');
+    var source = window.forumContent.safeLink(contest.results_source);
+    var link = $('[data-results-source]');
+    if (source) link.href = source;
+    link.hidden = !source;
+    if (winners.length && location.hash === '#results') $('#results').scrollIntoView();
+  }
   function render() {
     var previous = selected(),
       opened = $$('[data-nomination-card][open]').map(function (el) {
@@ -91,12 +105,14 @@
       });
     var c = state.contest;
     state.open = state.enabled && canVote(c) && !state.already && !state.complete;
-    document.title = c.title + ' — онлайн-голосование';
+    document.title = c.title + (c.results_published ? ' — результаты конкурса' : ' — онлайн-голосование');
     $('#contest-title').textContent = c.title;
     $('[data-contest-description]').textContent = c.description || '';
     $('[data-contest-rules]').textContent = c.rules_text || '';
-    $('[data-contest-rules]').hidden = !c.rules_text;
-    $('[data-contest-state]').textContent = state.already
+    $('[data-contest-rules]').hidden = !state.open || !c.rules_text;
+    $('[data-contest-state]').textContent = c.results_published
+      ? 'Все номинации и проекты доступны ниже.'
+      : state.already
       ? 'В текущем этапе с этого браузера уже принят бюллетень. Повторный голос недоступен.'
       : state.open
         ? (c.voting_round > 1 ? 'Открыт новый этап голосования. В этом этапе можно отправить один бюллетень с браузера. Прежние результаты сохранены.' : 'Голосование открыто. Выберите проекты и отправьте бюллетень.')
@@ -121,10 +137,9 @@
           n.nominees.length +
           ' ' +
           window.plural(n.nominees.length, ['участник', 'участника', 'участников']) +
-          '</small></span></summary><div class="promtour-nomination-body"><p class="contest-nomination-limit">' +
-          limit +
-          '</p>' +
-          (n.selection_hint
+          '</small></span></summary><div class="promtour-nomination-body">' +
+          (state.open ? '<p class="contest-nomination-limit">' + limit + '</p>' : '') +
+          (state.open && n.selection_hint
             ? '<p class="contest-selection-hint">' + esc(n.selection_hint) + '</p>'
             : '') +
           (n.description ? '<p>' + esc(n.description) + '</p>' : '') +
@@ -163,6 +178,7 @@
     $('[data-submit-ballot]').textContent = emailMode
       ? 'Получить код подтверждения'
       : 'Отправить голос';
+    renderResults(c);
     updateSummary();
     openHash();
   }

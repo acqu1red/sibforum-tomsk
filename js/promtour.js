@@ -123,8 +123,13 @@
       if (!speaker) return '';
       var role = typeof link === 'object' && link.role ? link.role : '';
       var topic = typeof link === 'object' && link.topic ? link.topic : '';
+      var presentation = typeof link === 'object' && link.presentation;
+      var presentationUrl = presentation && window.forumContent.safeLink(presentation.url);
+      var presentationLink = presentationUrl
+        ? '<a class="link-arrow promtour-presentation" href="' + esc(presentationUrl) + '" target="_blank" rel="noopener">' + esc(presentation.title) + ' (PDF)</a>'
+        : '';
       return '<article class="promtour-talk">' + (topic ? '<p class="promtour-talk-topic">' + esc(topic) + '</p>' : '') +
-        '<button type="button" data-speaker-id="' + esc(id) + '">' + window.forumContent.photo(speaker, 'program', 'promtour-program-photo') + '<span><b>' + esc(speaker.short_name || speaker.name) + '</b>' + (role && (!compact || role !== 'Спикер') ? '<small>' + esc(role) + '</small>' : '') + '</span></button></article>';
+        '<button type="button" data-speaker-id="' + esc(id) + '">' + window.forumContent.photo(speaker, 'program', 'promtour-program-photo') + '<span><b>' + esc(speaker.short_name || speaker.name) + '</b>' + (role && (!compact || role !== 'Спикер') ? '<small>' + esc(role) + '</small>' : '') + '</span></button>' + presentationLink + '</article>';
     }).join('') + '</div></div>';
   }
 
@@ -135,12 +140,13 @@
       var routeCount = day.events.filter(function (event) { return event.kind === 'route'; }).length;
       var events = day.events.filter(function (event) { return !(hasSummary && event.kind === 'route'); }).map(function (event) {
         var fallback = staticEventFor(event.slug);
-        var anchors = { routes: ['routes', 'Посмотреть маршруты'], exchange: ['exchange', 'О бирже и лотах'], awards: ['contest', 'Номинации конкурса'] };
-        var anchor = event.kind === 'seminar' ? null : anchors[event.slug] || (fallback && fallback.anchor && fallback.anchor !== 'speakers' ? [fallback.anchor, fallback.anchorLabel] : null);
-        var externalUrl = safeHttpsUrl(event.external_url);
+        var anchors = { routes: ['routes', 'Посмотреть маршруты'], exchange: ['exchange', 'О бирже'] };
+        var anchor = event.kind === 'seminar' || event.slug === 'awards' ? null : anchors[event.slug] || (fallback && fallback.anchor && fallback.anchor !== 'speakers' ? [fallback.anchor, fallback.anchorLabel] : null);
+        var resultsLink = event.slug === 'awards' ? '<a class="link-arrow" href="/contest/#results">Результаты конкурса <span aria-hidden="true">→</span></a>' : '';
+        var externalUrl = state.submissionsEnabled && safeHttpsUrl(event.external_url);
         var externalLink = externalUrl && validExternalUrl(externalUrl)
           ? '<a class="link-arrow" href="' + esc(externalUrl) + '" target="_blank" rel="noopener noreferrer">Внешняя регистрация<span class="visually-hidden"> (откроется в новой вкладке)</span> <span aria-hidden="true">→</span></a>'
-          : (event.registration_policy === 'external' ? '<p class="promtour-event-meta">Ссылка на страницу внешней регистрации уточняется организатором.</p>' : '');
+          : (state.submissionsEnabled && event.registration_policy === 'external' ? '<p class="promtour-event-meta">Ссылка на страницу внешней регистрации уточняется организатором.</p>' : '');
         var annotation = event.annotation;
 
         return {
@@ -154,7 +160,7 @@
           organizerRoleLabel: event.organizer_role_label,
           venue: event.venue ? event.venue.name + ' · ' + event.venue.address : '',
           speakers: event.speakers || (fallback ? fallback.speakerIds : []),
-          extra: (anchor ? '<a class="link-arrow" href="#' + esc(anchor[0]) + '">' + esc(anchor[1]) + ' <span aria-hidden="true">→</span></a>' : '') + externalLink
+          extra: (anchor ? '<a class="link-arrow" href="#' + esc(anchor[0]) + '">' + esc(anchor[1]) + ' <span aria-hidden="true">→</span></a>' : '') + externalLink + resultsLink
         };
       });
       var mainVenue = (day.events.find(function (event) { return event.slug === 'opening'; }) || day.events[0] || {}).venue;
@@ -178,7 +184,7 @@
         '<div class="promtour-timeline">' + day.events.map(function (event) {
           var extra = speakerButtons(event.speakers || event.speakerIds) + (event.description ? '<p>' + esc(event.description) + '</p>' : '') + organizerHtml(event.organizer, event.organizerRoleLabel) + (event.extra || '');
           if (event.anchor && event.anchor !== 'speakers') extra += '<a class="link-arrow" href="#' + esc(event.anchor) + '">' + esc(event.anchorLabel) + ' <span aria-hidden="true">→</span></a>';
-          if (event.externalUrl) extra += '<p class="promtour-event-meta">Ссылка на страницу внешней регистрации уточняется организатором.</p>';
+          if (state.submissionsEnabled && event.externalUrl) extra += '<p class="promtour-event-meta">Ссылка на страницу внешней регистрации уточняется организатором.</p>';
           return '<article class="promtour-event" data-edit="event:' + esc(event.editorId || event.id) + '" id="event-' + esc(event.id) + '">' +
             '<time class="promtour-event-time">' + esc(event.time) + '</time>' +
             '<div class="promtour-event-body"><h4>' + esc(event.title) + '</h4><p>' + esc(event.annotation) + '</p>' +
@@ -625,7 +631,9 @@
       document.getElementById('contest-title').textContent = contest.title;
       var now = Date.now();
       var open = contest.is_open && (!contest.voting_opens_at || now >= new Date(contest.voting_opens_at).getTime()) && (!contest.voting_closes_at || now <= new Date(contest.voting_closes_at).getTime());
-      $('[data-contest-state]').textContent = open ? 'Поддержите проекты в знакомых вам номинациях. Регистрироваться на форум для голосования не нужно.' : 'Номинации и проекты доступны для просмотра. Голосование закрыто или ещё не началось.';
+      $('[data-contest-state]').textContent = contest.results_published
+        ? 'Объявлены победители в восьми номинациях.'
+        : open ? 'Поддержите проекты в знакомых вам номинациях.' : 'Голосование закрыто. Номинации и проекты доступны для просмотра.';
       renderNominations();
     });
   }
