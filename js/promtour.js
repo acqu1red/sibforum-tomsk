@@ -114,6 +114,20 @@
     return Promise.reject(new Error('Эта функция недоступна в архиве форума.'));
   }
 
+  function presentationLink(presentation) {
+    var url = presentation && window.forumContent.safeLink(presentation.url);
+    if (!url) return '';
+    var author = presentation.author ? esc(presentation.author) + ' — ' : '';
+    return '<a class="link-arrow promtour-presentation" href="' + esc(url) + '" target="_blank" rel="noopener">' + author + esc(presentation.title) + ' (PDF)</a>';
+  }
+
+  function eventPresentations(presentations) {
+    var links = (presentations || []).map(presentationLink).filter(Boolean);
+    return links.length
+      ? '<div><h5>Презентации</h5><ul>' + links.map(function (link) { return '<li>' + link + '</li>'; }).join('') + '</ul></div>'
+      : '';
+  }
+
   function speakerButtons(links) {
     if (!links || !links.length) return '';
     var compact = links.every(function(link){return typeof link === 'string' || !String(link.topic || '').trim();});
@@ -123,13 +137,8 @@
       if (!speaker) return '';
       var role = typeof link === 'object' && link.role ? link.role : '';
       var topic = typeof link === 'object' && link.topic ? link.topic : '';
-      var presentation = typeof link === 'object' && link.presentation;
-      var presentationUrl = presentation && window.forumContent.safeLink(presentation.url);
-      var presentationLink = presentationUrl
-        ? '<a class="link-arrow promtour-presentation" href="' + esc(presentationUrl) + '" target="_blank" rel="noopener">' + esc(presentation.title) + ' (PDF)</a>'
-        : '';
       return '<article class="promtour-talk">' + (topic ? '<p class="promtour-talk-topic">' + esc(topic) + '</p>' : '') +
-        '<button type="button" data-speaker-id="' + esc(id) + '">' + window.forumContent.photo(speaker, 'program', 'promtour-program-photo') + '<span><b>' + esc(speaker.short_name || speaker.name) + '</b>' + (role && (!compact || role !== 'Спикер') ? '<small>' + esc(role) + '</small>' : '') + '</span></button>' + presentationLink + '</article>';
+        '<button type="button" data-speaker-id="' + esc(id) + '">' + window.forumContent.photo(speaker, 'program', 'promtour-program-photo') + '<span><b>' + esc(speaker.short_name || speaker.name) + '</b>' + (role && (!compact || role !== 'Спикер') ? '<small>' + esc(role) + '</small>' : '') + '</span></button>' + presentationLink(link.presentation) + '</article>';
     }).join('') + '</div></div>';
   }
 
@@ -160,6 +169,7 @@
           organizerRoleLabel: event.organizer_role_label,
           venue: event.venue ? event.venue.name + ' · ' + event.venue.address : '',
           speakers: event.speakers || (fallback ? fallback.speakerIds : []),
+          presentations: event.presentations,
           extra: (anchor ? '<a class="link-arrow" href="#' + esc(anchor[0]) + '">' + esc(anchor[1]) + ' <span aria-hidden="true">→</span></a>' : '') + externalLink + resultsLink
         };
       });
@@ -182,7 +192,7 @@
       return '<section class="promtour-day"><div class="promtour-day-head"><div><h3>' + esc(day.title) + '</h3><p>' + esc(day.date) + '</p></div>' +
         (day.venue ? '<p class="promtour-day-venue">' + esc(day.venue) + '</p>' : '') + '</div>' +
         '<div class="promtour-timeline">' + day.events.map(function (event) {
-          var extra = speakerButtons(event.speakers || event.speakerIds) + (event.description ? '<p>' + esc(event.description) + '</p>' : '') + organizerHtml(event.organizer, event.organizerRoleLabel) + (event.extra || '');
+          var extra = speakerButtons(event.speakers || event.speakerIds) + eventPresentations(event.presentations) + (event.description ? '<p>' + esc(event.description) + '</p>' : '') + organizerHtml(event.organizer, event.organizerRoleLabel) + (event.extra || '');
           if (event.anchor && event.anchor !== 'speakers') extra += '<a class="link-arrow" href="#' + esc(event.anchor) + '">' + esc(event.anchorLabel) + ' <span aria-hidden="true">→</span></a>';
           if (state.submissionsEnabled && event.externalUrl) extra += '<p class="promtour-event-meta">Ссылка на страницу внешней регистрации уточняется организатором.</p>';
           return '<article class="promtour-event" data-edit="event:' + esc(event.editorId || event.id) + '" id="event-' + esc(event.id) + '">' +
