@@ -9,7 +9,7 @@
   <script>
     window.forumInitialData = {
       '/deployment-config.json': Promise.resolve({submissions_enabled: 0, voting_enabled: 0}),
-      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=9d072c3eabb0').then(r => r.json()),
+      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=d6d5aabc2fdc').then(r => r.json()),
       '/api/v1/contests/promtour/': fetch('/data/contest.json?v=fc8590621e90').then(r => r.json()),
       '/api/v1/contests/promtour/voter-session/': Promise.resolve({already_voted: false})
     };
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fonts/fonts.css?v=2a94b395edf2">
   <link rel="stylesheet" href="/css/style.css?v=98f3c471273e">
   <link rel="stylesheet" href="/css/register.css?v=a108b268f3dd">
-  <link rel="stylesheet" href="/css/promtour.css?v=b45f0ecfbb0f">
+  <link rel="stylesheet" href="/css/promtour.css?v=d87a2d4319d3">
 <script>window.PUBLIC_ASSET_BASE_URL="https://sibforum-tomsk-media-2026.storage.yandexcloud.net/site"</script>
 </head>
 <body class="promtour-page" data-forum-slug="promtour">
@@ -107,6 +107,10 @@
         <h2 class="section-title" id="gallery-title">Фотогалерея</h2>
         <p data-gallery-pending>Здесь появятся фотографии форума.</p>
         <div class="forum-gallery-items" data-gallery-items></div>
+        <details class="forum-gallery-more" data-gallery-all hidden>
+          <summary>Все фотографии</summary>
+          <div class="forum-gallery-items" data-gallery-more-items></div>
+        </details>
       </div>
     </section>
     <dialog class="forum-media-dialog" data-media-dialog aria-label="Просмотр">
@@ -262,7 +266,7 @@
   <script src="/js/captcha.js?v=4a8ba0c35d8b"></script>
   <script src="/js/select.js?v=973ca541eade" defer></script>
   <script src="/js/forum-content.js?v=7d0554e8db75"></script>
-  <script src="/js/forum-media.js?v=dfd87ff1abb5"></script>
+  <script src="/js/forum-media.js?v=31455deb9e90"></script>
   <script src="/js/promtour.js?v=d9ba8d42b072"></script>
 </body>
 </html>

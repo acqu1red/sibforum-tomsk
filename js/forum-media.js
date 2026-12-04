@@ -59,7 +59,7 @@
     }
     gallery.replaceChildren();
     document.querySelector('[data-gallery-pending]').hidden = photos.length > 0;
-    photos.slice(0, 3).forEach(function (photo, i) {
+    function photoButton(photo, i) {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label', 'Открыть фото ' + (i + 1));
@@ -67,10 +67,24 @@
       img.src = mediaUrl(photo.preview) || mediaUrl(photo.src);
       img.alt = photo.alt || '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       button.append(img);
       button.onclick = () => showPhoto(i);
-      gallery.append(button);
-    });
+      return button;
+    }
+    const featuredCount = 3;
+    gallery.append(...photos.slice(0, featuredCount).map(photoButton));
+    const allPhotos = document.querySelector('[data-gallery-all]');
+    const morePhotos = allPhotos.querySelector('[data-gallery-more-items]');
+    allPhotos.hidden = photos.length <= featuredCount;
+    allPhotos.querySelector('summary').textContent = 'Все фотографии (' + photos.length + ')';
+    morePhotos.replaceChildren();
+    function loadMorePhotos() {
+      if (!allPhotos.open || morePhotos.childElementCount) return;
+      morePhotos.append(...photos.slice(featuredCount).map((photo, i) => photoButton(photo, i + featuredCount)));
+    }
+    allPhotos.ontoggle = loadMorePhotos;
+    loadMorePhotos();
     previous.onclick = () => showPhoto(index - 1);
     next.onclick = () => showPhoto(index + 1);
     dialog.onkeydown = function (e) {
@@ -87,65 +101,84 @@
         screen.replaceChildren();
       }
     };
-    const card = document.querySelector('#event-video .promtour-event-body');
-    const video = media.video;
-    if (!card || !video || !mediaUrl(video.src)) return;
-    const play = document.createElement('button');
-    play.type = 'button';
-    play.className = 'forum-video-preview';
-    play.setAttribute('aria-label', 'Смотреть видеоролик о Томской области');
-    const preview = new Image();
-    preview.alt = '';
-    preview.src = mediaUrl(video.poster);
-    preview.loading = 'lazy';
-    preview.width = 640;
-    preview.height = 360;
-    const icon = document.createElement('span');
-    icon.textContent = '▶';
-    icon.setAttribute('aria-hidden', 'true');
-    play.append(preview, icon);
-    play.onclick = function () {
-      const player = document.createElement('video');
-      const source = mediaUrl(video.src);
-      player.controls = player.playsInline = player.autoplay = true;
-      player.setAttribute('controlslist', 'nodownload noremoteplayback');
-      player.disableRemotePlayback = true;
-      player.poster = preview.src;
-      player.oncontextmenu = event => event.preventDefault();
-      open(player, play.getAttribute('aria-label'), '');
-      let hls;
-      const isCurrent = () => dialog.open && screen.contains(player);
-      stopVideo = () => {
-        if (hls) hls.destroy();
-        player.pause();
-        player.removeAttribute('src');
-        player.load();
-      };
-      function showError() {
-        if (!isCurrent()) return;
-        clearVideo();
-        const error = document.createElement('p');
-        error.setAttribute('role', 'alert');
-        error.textContent = 'Не удалось воспроизвести ролик. Попробуйте открыть его снова.';
-        screen.replaceChildren(error);
+    function videoButton(video) {
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'forum-video-preview';
+      const title = video.title || 'Видеоролик о Томской области';
+      if (video.label) play.setAttribute('aria-label', video.label);
+      const poster = mediaUrl(video.poster);
+      const cover = document.createElement('span');
+      cover.className = 'forum-video-cover';
+      if (poster) {
+        const preview = new Image();
+        preview.alt = '';
+        preview.src = poster;
+        preview.loading = 'lazy';
+        preview.width = 640;
+        preview.height = 360;
+        cover.append(preview);
       }
-      player.addEventListener('error', showError, { once: true });
-      if (player.canPlayType('application/vnd.apple.mpegurl')) {
-        player.src = source;
-        return;
-      }
-      loadHls().then(Hls => {
-        if (!isCurrent()) return;
-        if (!Hls || !Hls.isSupported()) {
-          showError();
+      const icon = document.createElement('span');
+      icon.className = 'forum-video-play';
+      icon.textContent = '▶';
+      icon.setAttribute('aria-hidden', 'true');
+      cover.append(icon);
+      const caption = document.createElement('span');
+      caption.className = 'forum-video-caption';
+      caption.textContent = title;
+      play.append(cover, caption);
+      play.onclick = function () {
+        const player = document.createElement('video');
+        const source = mediaUrl(video.src);
+        player.controls = player.playsInline = player.autoplay = true;
+        player.setAttribute('controlslist', 'nodownload noremoteplayback');
+        player.disableRemotePlayback = true;
+        if (poster) player.poster = poster;
+        player.oncontextmenu = event => event.preventDefault();
+        open(player, title, '');
+        let hls;
+        const isCurrent = () => dialog.open && screen.contains(player);
+        stopVideo = () => {
+          if (hls) hls.destroy();
+          player.pause();
+          player.removeAttribute('src');
+          player.load();
+        };
+        function showError() {
+          if (!isCurrent()) return;
+          clearVideo();
+          const error = document.createElement('p');
+          error.setAttribute('role', 'alert');
+          error.textContent = 'Не удалось воспроизвести ролик. Попробуйте открыть его снова.';
+          screen.replaceChildren(error);
+        }
+        player.addEventListener('error', showError, { once: true });
+        if (player.canPlayType('application/vnd.apple.mpegurl')) {
+          player.src = source;
           return;
         }
-        hls = new Hls({ enableWorker: false });
-        hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showError(); });
-        hls.loadSource(source);
-        hls.attachMedia(player);
-      }).catch(showError);
-    };
-    card.append(play);
+        loadHls().then(Hls => {
+          if (!isCurrent()) return;
+          if (!Hls || !Hls.isSupported()) {
+            showError();
+            return;
+          }
+          hls = new Hls({ enableWorker: false });
+          hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showError(); });
+          hls.loadSource(source);
+          hls.attachMedia(player);
+        }).catch(showError);
+      };
+      return play;
+    }
+    const card = document.querySelector('#event-video .promtour-event-body');
+    const videos = (media.videos || (media.video ? [media.video] : [])).filter(video => mediaUrl(video.src));
+    if (card && videos.length) {
+      const previews = document.createElement('div');
+      previews.className = 'forum-video-previews';
+      previews.append(...videos.map(videoButton));
+      card.append(previews);
+    }
   };
 })();
