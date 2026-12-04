@@ -153,22 +153,32 @@
           error.textContent = 'Не удалось воспроизвести ролик. Попробуйте открыть его снова.';
           screen.replaceChildren(error);
         }
-        player.addEventListener('error', showError, { once: true });
-        if (player.canPlayType('application/vnd.apple.mpegurl')) {
+        function startNative() {
+          if (!isCurrent()) return;
+          if (!player.canPlayType('application/vnd.apple.mpegurl')) {
+            showError();
+            return;
+          }
           player.src = source;
+          player.play().catch(() => {});
+        }
+        player.addEventListener('error', showError, { once: true });
+        if (!window.MediaSource && !window.ManagedMediaSource) {
+          startNative();
           return;
         }
         loadHls().then(Hls => {
           if (!isCurrent()) return;
           if (!Hls || !Hls.isSupported()) {
-            showError();
+            startNative();
             return;
           }
           hls = new Hls({ enableWorker: false });
           hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showError(); });
           hls.loadSource(source);
           hls.attachMedia(player);
-        }).catch(showError);
+          player.play().catch(() => {});
+        }).catch(startNative);
       };
       return play;
     }

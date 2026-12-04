@@ -9,7 +9,7 @@
   <script>
     window.forumInitialData = {
       '/deployment-config.json': Promise.resolve({submissions_enabled: 0, voting_enabled: 0}),
-      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=d6d5aabc2fdc').then(r => r.json()),
+      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=3e3bac820cf5').then(r => r.json()),
       '/api/v1/contests/promtour/': fetch('/data/contest.json?v=fc8590621e90').then(r => r.json()),
       '/api/v1/contests/promtour/voter-session/': Promise.resolve({already_voted: false})
     };

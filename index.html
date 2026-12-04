@@ -9,7 +9,7 @@
   <script>
     window.forumInitialData = {
       '/deployment-config.json': Promise.resolve({submissions_enabled: 0, voting_enabled: 0}),
-      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=d6d5aabc2fdc').then(r => r.json()),
+      '/api/v1/forums/promtour/program/': fetch('/data/program.json?v=3e3bac820cf5').then(r => r.json()),
       '/api/v1/contests/promtour/': fetch('/data/contest.json?v=fc8590621e90').then(r => r.json()),
       '/api/v1/contests/promtour/voter-session/': Promise.resolve({already_voted: false})
     };
@@ -266,7 +266,7 @@
   <script src="/js/captcha.js?v=4a8ba0c35d8b"></script>
   <script src="/js/select.js?v=973ca541eade" defer></script>
   <script src="/js/forum-content.js?v=7d0554e8db75"></script>
-  <script src="/js/forum-media.js?v=31455deb9e90"></script>
+  <script src="/js/forum-media.js?v=2d26bdf2e9d2"></script>
   <script src="/js/promtour.js?v=d9ba8d42b072"></script>
 </body>
 </html>
